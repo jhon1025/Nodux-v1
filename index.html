@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nodux Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        .modal-enter { animation: modalIn 0.3s ease-out forwards; }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7D39EB', // Violeta
+                        accent: '#C6FF33',  // Lima
+                        dark: '#0F172A',    // Slate 900
+                        muted: '#64748B',   // Slate 500
+                        surface: '#F8FAFC'  // Slate 50
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-dark h-screen flex overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-20">
+        <div class="p-6 flex items-center gap-2 border-b border-gray-100">
+            <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl">N</div>
+            <span class="font-bold text-xl tracking-tight text-dark">Nodux</span>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+            <p class="px-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 mt-2">Gestión</p>
+            
+            <a href="./index.html" class="flex items-center gap-3 px-3 py-2.5 bg-primary/10 text-primary rounded-xl font-bold text-sm">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="./miembros.html" class="flex items-center gap-3 px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-dark rounded-xl font-medium text-sm transition-colors group">
+                <i data-lucide="users" class="w-5 h-5 group-hover:text-primary transition-colors"></i> Miembros
+            </a>
+            <a href="./eventos.html" class="flex items-center gap-3 px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-dark rounded-xl font-medium text-sm transition-colors group">
+                <i data-lucide="calendar" class="w-5 h-5 group-hover:text-primary transition-colors"></i> Eventos
+            </a>
+
+            <!-- UPSELL ZONE -->
+            <div class="pt-8">
+                <div class="flex items-center justify-between px-2 mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Suite Pro</p>
+                    <span class="bg-accent text-dark text-[10px] font-bold px-1.5 py-0.5 rounded">NUEVO</span>
+                </div>
+                <button onclick="openModal('academy')" class="w-full group flex items-center justify-between px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl font-medium text-sm transition-colors text-left border border-transparent hover:border-gray-100">
+                    <div class="flex items-center gap-3"><i data-lucide="graduation-cap" class="w-5 h-5 group-hover:text-primary"></i> <span class="group-hover:text-dark">Academy</span></div>
+                    <i data-lucide="lock" class="w-3 h-3 text-gray-300"></i>
+                </button>
+                <button onclick="openModal('kids')" class="w-full group flex items-center justify-between px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl font-medium text-sm transition-colors text-left border border-transparent hover:border-gray-100">
+                    <div class="flex items-center gap-3"><i data-lucide="baby" class="w-5 h-5 group-hover:text-primary"></i> <span class="group-hover:text-dark">Kids</span></div>
+                    <i data-lucide="lock" class="w-3 h-3 text-gray-300"></i>
+                </button>
+                <button onclick="openModal('finances')" class="w-full group flex items-center justify-between px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl font-medium text-sm transition-colors text-left border border-transparent hover:border-gray-100">
+                    <div class="flex items-center gap-3"><i data-lucide="pie-chart" class="w-5 h-5 group-hover:text-primary"></i> <span class="group-hover:text-dark">Finanzas</span></div>
+                    <i data-lucide="lock" class="w-3 h-3 text-gray-300"></i>
+                </button>
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <button class="flex items-center gap-3 w-full hover:bg-gray-50 p-2 rounded-xl transition-colors text-left">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" class="w-10 h-10 rounded-full object-cover border-2 border-gray-100" alt="Pastor">
+                <div>
+                    <p class="text-sm font-bold text-dark" id="user-name">Cargando...</p>
+                    <p class="text-xs text-muted">Iglesia Vida</p>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto bg-surface p-6 md:p-10 relative">
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-extrabold text-dark tracking-tight">Hola, <span id="header-name">Pastor</span> 👋</h1>
+                <p class="text-muted mt-1">Aquí está el resumen de tu congregación hoy.</p>
+            </div>
+            <div class="flex gap-3">
+                <!-- BOTÓN PRINCIPAL (Abre Wizard) -->
+                <button onclick="openWizard()" class="bg-primary hover:bg-[#6020D0] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-purple-200 transition-transform active:scale-95 flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Miembro
+                </button>
+            </div>
+        </header>
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                <div class="absolute right-0 top-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <i data-lucide="users" class="w-20 h-20 text-primary"></i>
+                </div>
+                <div class="relative z-10">
+                    <p class="text-xs font-bold text-muted uppercase tracking-wider mb-2">Total Miembros</p>
+                    <h3 class="text-4xl font-black text-dark">1,240</h3>
+                    <div class="flex items-center gap-2 mt-3">
+                        <span class="bg-accent text-dark text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +12</span>
+                        <span class="text-xs text-muted">este mes</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border-l-4 border-rose-500 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-bold text-rose-500 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Riesgo Alto</p>
+                        <h3 class="text-4xl font-black text-dark">5</h3>
+                        <p class="text-xs text-muted mt-2">Ausentes > 30 días</p>
+                    </div>
+                    <button class="text-xs font-bold text-rose-500 underline hover:text-rose-700">Ver lista</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col justify-between">
+                <div>
+                    <p class="text-xs font-bold text-primary uppercase tracking-wider mb-2">Próximo Evento</p>
+                    <h3 class="text-xl font-bold text-dark leading-tight">Culto de Jóvenes</h3>
+                    <p class="text-sm text-muted mt-1 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> Viernes, 7:00 PM</p>
+                </div>
+                <button class="mt-4 w-full bg-surface hover:bg-gray-100 text-dark text-xs font-bold py-2 rounded-lg transition-colors">Gestionar Asistencia</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- WIDGET CUMPLEAÑOS -->
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm h-fit">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-bold text-dark flex items-center gap-2">
+                        <i data-lucide="cake" class="w-5 h-5 text-pink-500"></i> Celebraciones
+                    </h3>
+                    <span class="text-[10px] font-bold bg-pink-50 text-pink-600 px-2 py-1 rounded border border-pink-100">SEMANA</span>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer group">
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" alt="Ana">
+                            <div>
+                                <p class="text-sm font-bold text-dark group-hover:text-primary transition-colors">Ana Pérez</p>
+                                <p class="text-xs text-muted">Hoy, 5 Dic</p>
+                            </div>
+                        </div>
+                        <button class="w-8 h-8 flex items-center justify-center rounded-full bg-white text-gray-300 hover:text-emerald-500 hover:bg-emerald-50 border border-gray-100 transition-colors shadow-sm">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RADAR DE SEGUIMIENTO -->
+            <div class="lg:col-span-2 bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="font-bold text-dark flex items-center gap-2">
+                        <i data-lucide="activity" class="w-5 h-5 text-primary"></i> Radar de Seguimiento
+                    </h3>
+                    <div class="flex gap-2">
+                        <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-1 rounded-full">3 Críticos</span>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-50 text-muted font-bold text-xs uppercase">
+                            <tr>
+                                <th class="px-6 py-4">Miembro</th>
+                                <th class="px-6 py-4">Estado</th>
+                                <th class="px-6 py-4">Última Asistencia</th>
+                                <th class="px-6 py-4 text-right">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="group hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" class="w-8 h-8 rounded-full object-cover bg-gray-200" alt="Carlos">
+                                        <span class="font-bold text-dark group-hover:text-primary transition-colors">Carlos Ruiz</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4"><span class="bg-rose-100 text-rose-700 px-2 py-1 rounded-md text-xs font-bold border border-rose-200">Crítico</span></td>
+                                <td class="px-6 py-4 text-muted">Hace 35 días</td>
+                                <td class="px-6 py-4 text-right"><button class="text-primary font-bold hover:underline text-xs bg-primary/5 px-3 py-1.5 rounded-lg hover:bg-primary/10 transition-colors">Contactar</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 1. MODAL DE UPSELL (Upsell) -->
+    <div id="upsell-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden modal-enter relative">
+            <button onclick="closeModal('upsell-modal')" class="absolute top-4 right-4 p-2 bg-white/50 hover:bg-gray-100 rounded-full transition-colors z-10">
+                <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+            </button>
+            <div class="h-40 bg-dark relative flex items-center justify-center overflow-hidden">
+                <div class="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                <div class="absolute -bottom-12 w-full h-24 bg-gradient-to-t from-white to-transparent"></div>
+                <div class="relative z-10 bg-white p-4 rounded-2xl shadow-xl mt-8">
+                    <i id="modal-icon" data-lucide="lock" class="w-8 h-8 text-primary"></i>
+                </div>
+            </div>
+            <div class="p-8 pt-4 text-center">
+                <span class="bg-accent/20 text-dark px-3 py-1 rounded-full text-xs font-bold border border-accent/50 uppercase tracking-wide">Próximamente</span>
+                <h2 id="modal-title" class="text-2xl font-extrabold text-dark mt-4 mb-2">Módulo Pro</h2>
+                <p id="modal-desc" class="text-muted text-sm leading-relaxed mb-8">Descripción.</p>
+                <button class="w-full bg-primary hover:bg-[#6020D0] text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-purple-200 transition-transform active:scale-95 mb-3">Notificarme cuando esté listo</button>
+                <button onclick="closeModal('upsell-modal')" class="text-xs font-bold text-muted hover:text-dark">Volver al Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. WIZARD DE REGISTRO FAMILIAR (Nuevo Miembro) -->
+    <div id="wizard-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/80 backdrop-blur-sm transition-opacity">
+        <div class="w-full max-w-4xl bg-white rounded-[2rem] shadow-xl border border-gray-100 overflow-hidden flex flex-col h-[85vh] modal-enter relative">
+            
+            <!-- Header Wizard -->
+            <div class="bg-dark p-6 md:p-8 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <h1 class="text-2xl font-bold">Nuevo Registro</h1>
+                    <p class="text-gray-400 text-sm mt-1">Paso 1 de 2: Datos Principales</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex gap-2">
+                        <div class="w-3 h-3 rounded-full bg-accent"></div>
+                        <div class="w-3 h-3 rounded-full bg-gray-700"></div>
+                    </div>
+                    <button onclick="closeModal('wizard-modal')" class="p-2 hover:bg-white/10 rounded-full transition-colors"><i data-lucide="x" class="w-6 h-6 text-gray-400 hover:text-white"></i></button>
+                </div>
+            </div>
+
+            <!-- Body Scrollable -->
+            <div class="p-8 md:p-12 space-y-10 flex-1 overflow-y-auto">
+                
+                <!-- SECCIÓN 1: CABEZA DE HOGAR -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 border-b border-gray-100 pb-4">
+                        <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                            <i data-lucide="user" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-dark">Información Personal</h2>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Nombres</label>
+                            <input type="text" placeholder="Juan" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Apellidos</label>
+                            <input type="text" placeholder="Pérez" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Fecha Nacimiento</label>
+                            <input type="date" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all text-muted">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Género</label>
+                            <div class="flex gap-4 mt-3">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <div class="w-5 h-5 border-2 border-gray-300 rounded-full flex items-center justify-center group-hover:border-primary peer-checked:border-primary peer-checked:bg-primary">
+                                        <input type="radio" name="gender" class="appearance-none">
+                                    </div>
+                                    <span class="text-sm font-medium text-dark">Masculino</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <div class="w-5 h-5 border-2 border-gray-300 rounded-full flex items-center justify-center group-hover:border-primary peer-checked:border-primary peer-checked:bg-primary">
+                                        <input type="radio" name="gender" class="appearance-none">
+                                    </div>
+                                    <span class="text-sm font-medium text-dark">Femenino</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 2: NÚCLEO FAMILIAR -->
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                                <i data-lucide="home" class="w-5 h-5"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-dark">Núcleo Familiar</h2>
+                        </div>
+                    </div>
+
+                    <!-- Botón Placeholder -->
+                    <button class="w-full border-2 border-dashed border-gray-200 rounded-2xl p-6 text-gray-400 text-sm font-bold hover:border-primary hover:text-primary hover:bg-primary/5 transition-all flex flex-col items-center justify-center gap-2 group">
+                        <div class="p-3 bg-gray-50 rounded-full group-hover:bg-white transition-colors">
+                            <i data-lucide="plus" class="w-6 h-6"></i>
+                        </div>
+                        ¿Tienen hijos o cónyuge? Agrégalos aquí
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Acciones -->
+            <div class="bg-white p-6 md:px-12 border-t border-gray-100 flex justify-end gap-4 shrink-0">
+                <button onclick="closeModal('wizard-modal')" class="px-6 py-3 text-muted hover:text-dark font-bold text-sm transition-colors">Cancelar</button>
+                <button class="bg-primary hover:bg-[#6020D0] text-white px-8 py-3 rounded-xl font-bold text-sm shadow-xl shadow-purple-200 transition-transform active:scale-95 flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Guardar Hogar Completo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // SIMULACIÓN DE DATOS
+        const currentUser = { name: "Carlos", role: "admin" };
+        const roleLabel = currentUser.role === 'admin' ? 'Pastor' : 'Líder';
+        document.getElementById('user-name').innerText = `${roleLabel} ${currentUser.name}`;
+        document.getElementById('header-name').innerText = `${roleLabel} ${currentUser.name}`;
+
+        // Lógica Modal Genérica
+        function openModal(type) {
+            const modal = document.getElementById('upsell-modal');
+            const title = document.getElementById('modal-title');
+            const desc = document.getElementById('modal-desc');
+            const icon = document.getElementById('modal-icon');
+
+            if (type === 'academy') {
+                title.innerText = "Nodux Academy";
+                desc.innerText = "Capacita a tus líderes con cursos online.";
+                icon.setAttribute('data-lucide', 'graduation-cap');
+            } else if (type === 'finances') {
+                title.innerText = "Finanzas del Reino";
+                desc.innerText = "Control total de diezmos y presupuestos.";
+                icon.setAttribute('data-lucide', 'pie-chart');
+            } else if (type === 'kids') {
+                title.innerText = "Nodux Kids";
+                desc.innerText = "Gestión segura de check-in infantil.";
+                icon.setAttribute('data-lucide', 'baby');
+            }
+            lucide.createIcons();
+            modal.classList.remove('hidden');
+        }
+
+        // Lógica Wizard Nuevo Miembro
+        function openWizard() {
+            document.getElementById('wizard-modal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

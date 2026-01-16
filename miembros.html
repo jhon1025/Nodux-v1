@@ -1,0 +1,383 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nodux - Directorio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .modal-enter { animation: modalIn 0.3s ease-out forwards; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7D39EB', // Violeta
+                        accent: '#C6FF33',  // Lima
+                        dark: '#0F172A',    // Slate 900
+                        muted: '#64748B',   // Slate 500
+                        surface: '#F8FAFC'  // Slate 50
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-dark h-screen flex overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-20">
+        <div class="p-6 flex items-center gap-2 border-b border-gray-100">
+            <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl">N</div>
+            <span class="font-bold text-xl tracking-tight text-dark">Nodux</span>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+            <p class="px-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 mt-2">Gestión</p>
+            <a href="./index.html" class="flex items-center gap-3 px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-dark rounded-xl font-medium text-sm transition-colors group">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 group-hover:text-primary transition-colors"></i> Dashboard
+            </a>
+            <a href="./miembros.html" class="flex items-center gap-3 px-3 py-2.5 bg-primary/10 text-primary rounded-xl font-bold text-sm">
+                <i data-lucide="users" class="w-5 h-5"></i> Miembros
+            </a>
+            <a href="./eventos.html" class="flex items-center gap-3 px-3 py-2.5 text-muted hover:bg-gray-50 hover:text-dark rounded-xl font-medium text-sm transition-colors group">
+                <i data-lucide="calendar" class="w-5 h-5 group-hover:text-primary transition-colors"></i> Eventos
+            </a>
+       
+
+             
+        <!-- UPSELL ZONE -->
+            <div class="pt-8">
+                <div class="flex items-center justify-between px-2 mb-2">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Suite Pro</p>
+                    <span class="bg-accent text-dark text-[10px] font-bold px-1.5 py-0.5 rounded">NUEVO</span>
+                </div>
+                <button onclick="openModal('academy')" class="w-full group flex items-center justify-between px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl font-medium text-sm transition-colors text-left border border-transparent hover:border-gray-100">
+                    <div class="flex items-center gap-3"><i data-lucide="graduation-cap" class="w-5 h-5 group-hover:text-primary"></i> <span class="group-hover:text-dark">Academy</span></div>
+                    <i data-lucide="lock" class="w-3 h-3 text-gray-300"></i>
+                </button>
+                <button onclick="openModal('kids')" class="w-full group flex items-center justify-between px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl font-medium text-sm transition-colors text-left border border-transparent hover:border-gray-100">
+                    <div class="flex items-center gap-3"><i data-lucide="baby" class="w-5 h-5 group-hover:text-primary"></i> <span class="group-hover:text-dark">Kids</span></div>
+                    <i data-lucide="lock" class="w-3 h-3 text-gray-300"></i>
+                </button>
+                <button onclick="openModal('finances')" class="w-full group flex items-center justify-between px-3 py-2.5 text-gray-400 hover:bg-gray-50 rounded-xl font-medium text-sm transition-colors text-left border border-transparent hover:border-gray-100">
+                    <div class="flex items-center gap-3"><i data-lucide="pie-chart" class="w-5 h-5 group-hover:text-primary"></i> <span class="group-hover:text-dark">Finanzas</span></div>
+                    <i data-lucide="lock" class="w-3 h-3 text-gray-300"></i>
+                </button>
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <button class="flex items-center gap-3 w-full hover:bg-gray-50 p-2 rounded-xl transition-colors text-left">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" class="w-10 h-10 rounded-full object-cover border-2 border-gray-100" alt="Pastor">
+                <div>
+                    <p class="text-sm font-bold text-dark" id="user-name">Cargando...</p>
+                    <p class="text-xs text-muted">Iglesia Vida</p>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto bg-surface p-6 md:p-10 relative">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-extrabold text-dark tracking-tight">Directorio</h1>
+                <p class="text-muted mt-1">Base de datos unificada de la congregación.</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="openWizard()" class="bg-primary hover:bg-[#6020D0] text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-purple-200 transition-transform active:scale-95 flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Miembro
+                </button>
+            </div>
+        </header>
+
+        <!-- Filtros y Tabla -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            <!-- Toolbar -->
+            <div class="p-4 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="relative w-full md:w-80">
+                    <i data-lucide="search" class="absolute left-3 top-2.5 w-5 h-5 text-gray-400"></i>
+                    <input type="text" placeholder="Buscar por nombre, teléfono..." class="w-full bg-surface border-2 border-transparent focus:bg-white focus:border-primary rounded-xl pl-10 pr-4 py-2 text-sm outline-none transition-all font-medium">
+                </div>
+                <div class="flex bg-surface p-1 rounded-xl">
+                    <button class="px-4 py-2 rounded-lg bg-white text-dark text-xs font-bold shadow-sm">Todos</button>
+                    <button class="px-4 py-2 rounded-lg text-muted hover:text-dark text-xs font-bold">Líderes</button>
+                    <button class="px-4 py-2 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1">
+                        Riesgo <span class="bg-rose-600 text-white px-1.5 rounded-full text-[10px]">3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-50 text-muted font-bold text-xs uppercase">
+                        <tr>
+                            <th class="px-6 py-4">Miembro</th>
+                            <th class="px-6 py-4">Estado</th>
+                            <th class="px-6 py-4">Líder Asignado</th>
+                            <th class="px-6 py-4">Detalles</th>
+                            <th class="px-6 py-4 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        
+                        <!-- CASO 1: ACTIVO (Con Foto) -->
+                        <tr class="group hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" alt="">
+                                    <div><p class="font-bold text-dark">Ana Pérez</p><p class="text-xs text-muted">+57 300 123...</p></div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold border border-emerald-200">Activo</span></td>
+                            <td class="px-6 py-4 text-dark font-medium">Sofia Mentora</td>
+                            <td class="px-6 py-4 text-muted text-xs">
+                                <div><span class="font-bold text-dark">Bautizo:</span> Sí</div>
+                                <div><span class="font-bold text-dark">Familia:</span> 3</div>
+                            </td>
+                          <!--  <td class="px-6 py-4 text-right"><button  class="text-primary font-bold hover:underline"><a href="./miembros.html">Ver Perfil</a></button></td>-->
+                            <td class="px-6 py-4 text-right">
+  <a 
+    href="./index.html"
+    class="text-primary font-bold hover:underline"
+  >
+    Ver perfil
+  </a>
+</td>
+                        </tr>
+
+                        <!-- CASO 2: RIESGO MEDIO (Sin Foto) -->
+                        <tr class="group hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-bold text-xs border-2 border-amber-50">JR</div>
+                                    <div><p class="font-bold text-dark">Juan Rodriguez</p><p class="text-xs text-muted">Sin email</p></div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-bold border border-amber-200">Riesgo</span></td>
+                            <td class="px-6 py-4 text-dark font-medium">Pastor Carlos</td>
+                            <td class="px-6 py-4 text-muted text-xs">
+                                <div><span class="font-bold text-dark">Bautizo:</span> No</div>
+                                <div><span class="font-bold text-dark">Familia:</span> 0</div>
+                            </td>
+                            <td class="px-6 py-4 text-right"><button class="text-primary font-bold hover:underline">Ver Perfil</button></td>
+                        </tr>
+
+                        <!-- CASO 3: CRÍTICO (Ausente) -->
+                        <tr class="group hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-bold text-xs">CR</div>
+                                    <div><p class="font-bold text-dark">Carlos Ruiz</p><p class="text-xs text-muted">+57 310 987...</p></div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-bold border border-rose-200">Crítico</span></td>
+                            <td class="px-6 py-4 text-muted italic">Sin asignar</td>
+                            <td class="px-6 py-4 text-rose-500 font-bold text-xs">
+                                Ausente > 30 días
+                            </td>
+                            <td class="px-6 py-4 text-right"><button class="text-primary font-bold hover:underline">Ver Perfil</button></td>
+                        </tr>
+
+                        <!-- CASO 4: NUEVO (Recién llegado) -->
+                        <tr class="group hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" alt="">
+                                    <div><p class="font-bold text-dark">Pedro Pablo</p><p class="text-xs text-muted">pedro@email.com</p></div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4"><span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold border border-primary/20">Nuevo</span></td>
+                            <td class="px-6 py-4 text-dark font-medium">Sofia Mentora</td>
+                            <td class="px-6 py-4 text-muted text-xs">
+                                <div><span class="font-bold text-dark">Bautizo:</span> Pendiente</div>
+                            </td>
+                            <td class="px-6 py-4 text-right"><button class="text-primary font-bold hover:underline">Ver Perfil</button></td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- WIZARD DE REGISTRO MEJORADO (V3.9) -->
+    <div id="wizard-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark/80 backdrop-blur-sm transition-opacity">
+        <div class="w-full max-w-4xl bg-white rounded-[2rem] shadow-xl border border-gray-100 overflow-hidden flex flex-col h-[90vh] modal-enter relative">
+            
+            <!-- Header Wizard -->
+            <div class="bg-dark p-6 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <h1 class="text-2xl font-bold">Registro de Persona/Hogar</h1>
+                    <p class="text-gray-400 text-sm mt-1">Ingresa los datos para el perfilamiento pastoral.</p>
+                </div>
+                <button onclick="closeWizard()" class="p-2 hover:bg-white/10 rounded-full transition-colors"><i data-lucide="x" class="w-6 h-6 text-gray-400 hover:text-white"></i></button>
+            </div>
+
+            <!-- Body Scrollable -->
+            <div class="p-8 md:p-12 space-y-10 flex-1 overflow-y-auto">
+                
+                <!-- SECCIÓN 1: DATOS PERSONALES & CONTACTO (Unificado) -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 border-b border-gray-100 pb-4">
+                        <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary"><i data-lucide="user" class="w-5 h-5"></i></div>
+                        <h2 class="text-lg font-bold text-dark">Datos Personales</h2>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Nombres *</label>
+                            <input type="text" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Apellidos *</label>
+                            <input type="text" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1 flex justify-between">
+                                Fecha de Nacimiento
+                                <span class="text-muted font-normal normal-case opacity-70">Para calcular edad</span>
+                            </label>
+                            <input type="date" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all text-muted">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Género</label>
+                            <select class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all text-dark">
+                                <option value="male">Masculino</option>
+                                <option value="female">Femenino</option>
+                            </select>
+                        </div>
+
+                        <!-- MOVIDO AQUÍ: Contacto -->
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Teléfono / WhatsApp</label>
+                            <input type="tel" placeholder="+57..." class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Email</label>
+                            <input type="email" placeholder="correo@ejemplo.com" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 2: PERFIL ESPIRITUAL (Limpio) -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 border-b border-gray-100 pb-4">
+                        <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center text-dark"><i data-lucide="droplet" class="w-5 h-5"></i></div>
+                        <h2 class="text-lg font-bold text-dark">Perfil Pastoral</h2>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1">Fecha de Bautizo</label>
+                            <input type="date" class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all text-muted">
+                        </div>
+                        
+                        <!-- NUEVO: Asignación de Líder -->
+                        <div>
+                            <label class="block text-xs font-bold text-dark mb-1.5 uppercase ml-1 flex justify-between">
+                                Asignar Líder/Mentor
+                                <span class="text-primary font-bold normal-case cursor-pointer hover:underline">Ver lista</span>
+                            </label>
+                            <select class="w-full bg-surface border-2 border-gray-100 focus:border-primary rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all text-dark">
+                                <option value="">Sin asignar (Por ahora)</option>
+                                <option value="1">Sofia Mentora (Zona Norte)</option>
+                                <option value="2">Pedro Líder (Zona Sur)</option>
+                                <option value="3">Pastor Carlos (Principal)</option>
+                            </select>
+                            <p class="text-[10px] text-muted mt-1 ml-1">Esta persona será responsable del seguimiento.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 3: NÚCLEO FAMILIAR (Intacto) -->
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600"><i data-lucide="home" class="w-5 h-5"></i></div>
+                            <div>
+                                <h2 class="text-lg font-bold text-dark">Núcleo Familiar</h2>
+                                <p class="text-xs text-muted">Opcional: Si vino con familia, agrégalos aquí.</p>
+                            </div>
+                        </div>
+                        <button onclick="addFamilyRow()" class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3 h-3"></i> Añadir Familiar
+                        </button>
+                    </div>
+
+                    <div id="family-container" class="space-y-3">
+                        <div class="text-center p-6 border-2 border-dashed border-gray-100 rounded-2xl text-muted text-sm" id="empty-family-state">
+                            Persona soltera o sin familiares registrados aún.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="bg-white p-6 md:px-12 border-t border-gray-100 flex justify-end gap-4 shrink-0">
+                <button onclick="closeWizard()" class="px-6 py-3 text-muted hover:text-dark font-bold text-sm transition-colors">Cancelar</button>
+                <button class="bg-primary hover:bg-[#6020D0] text-white px-8 py-3 rounded-xl font-bold text-sm shadow-xl shadow-purple-200 transition-transform active:scale-95 flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Guardar Registro
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function openWizard() {
+            document.getElementById('wizard-modal').classList.remove('hidden');
+        }
+
+        function closeWizard() {
+            document.getElementById('wizard-modal').classList.add('hidden');
+        }
+
+        function addFamilyRow() {
+            document.getElementById('empty-family-state').style.display = 'none';
+            const container = document.getElementById('family-container');
+            const newRow = document.createElement('div');
+            newRow.className = "bg-surface border border-gray-200 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4 relative animate-in fade-in slide-in-from-bottom-2";
+            newRow.innerHTML = `
+                <div class="p-3 bg-white rounded-full shadow-sm"><i data-lucide="user-plus" class="w-5 h-5 text-indigo-500"></i></div>
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-muted uppercase mb-1 ml-1">Nombre</label>
+                        <input type="text" placeholder="Nombre Completo" class="bg-white border border-gray-200 rounded-lg p-2 text-sm font-bold text-dark outline-none focus:border-primary">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-muted uppercase mb-1 ml-1">Relación</label>
+                        <select class="bg-white border border-gray-200 rounded-lg p-2 text-sm text-dark outline-none focus:border-primary">
+                            <option>Esposo/a</option>
+                            <option>Hijo/a</option>
+                            <option>Padre/Madre</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="text-[10px] font-bold text-muted uppercase mb-1 ml-1">Fecha Nacimiento</label>
+                        <input type="date" class="bg-white border border-gray-200 rounded-lg p-2 text-sm text-muted outline-none focus:border-primary">
+                    </div>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-gray-400 hover:text-rose-500 transition-colors mt-4 md:mt-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            `;
+            container.appendChild(newRow);
+            lucide.createIcons();
+        }
+    </script>
+    
+</body>
+</html>
